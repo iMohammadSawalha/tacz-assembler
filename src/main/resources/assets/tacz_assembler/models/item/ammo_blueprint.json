@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "tacz_assembler:item/ammo_blueprint"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "tacz_assembler:imprinted": 1
+      },
+      "model": "tacz_assembler:item/ammo_blueprint_imprinted"
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "facing=north,half=lower": {
+      "model": "tacz_assembler:block/ammunition_press_lower"
+    },
+    "facing=north,half=upper": {
+      "model": "tacz_assembler:block/ammunition_press_upper"
+    },
+    "facing=east,half=lower": {
+      "model": "tacz_assembler:block/ammunition_press_lower"
+    },
+    "facing=east,half=upper": {
+      "model": "tacz_assembler:block/ammunition_press_upper"
+    },
+    "facing=south,half=lower": {
+      "model": "tacz_assembler:block/ammunition_press_lower"
+    },
+    "facing=south,half=upper": {
+      "model": "tacz_assembler:block/ammunition_press_upper"
+    },
+    "facing=west,half=lower": {
+      "model": "tacz_assembler:block/ammunition_press_lower"
+    },
+    "facing=west,half=upper": {
+      "model": "tacz_assembler:block/ammunition_press_upper"
+    }
+  }
+}

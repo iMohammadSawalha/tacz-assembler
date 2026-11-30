@@ -1,0 +1,49 @@
+modLoader="javafml"
+loaderVersion="[47,48)"
+license="GPL3 / CC BY-NC-ND 4.0"
+issueTrackerURL="https://github.com/iMohammadSawalha/tacz-assembler/issues"
+
+[[mods]]
+modId="tacz_assembler"
+version="${version}"
+displayName="TACZ: Assembler"
+logoFile="icon.png"
+logoBlur=false
+displayURL="https://github.com/iMohammadSawalha/tacz-assembler"
+authors="Mohammad Sawalha"
+description='''TACZ: Assembler adds the Ammunition Press, a powered two-block machine that makes TACZ ammo from imprinted Ammo Blueprints.'''
+
+[[dependencies.tacz_assembler]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.20.1]"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.tacz_assembler]]
+modId="forge"
+mandatory=true
+versionRange="[47.4.26,48)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.tacz_assembler]]
+modId="tacz"
+mandatory=true
+versionRange="[1.1.8,)"
+ordering="AFTER"
+side="BOTH"
+
+[[dependencies.tacz_assembler]]
+modId="geckolib"
+mandatory=true
+versionRange="[4.8,)"
+ordering="AFTER"
+side="BOTH"
+
+[[dependencies.tacz_assembler]]
+modId="jei"
+mandatory=false
+versionRange="[15.20.0,)"
+ordering="AFTER"
+side="CLIENT"

@@ -1,0 +1,75 @@
+name: Bug report
+description: Something doesn't work, crashes, or behaves differently than described.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report this. Please check the [open issues](https://github.com/iMohammadSawalha/tacz-assembler/issues) first in case it's already known.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What went wrong, and what did you expect to happen instead?
+      placeholder: The press stops after one batch and the Info tab says "Output full", but the output slots are empty.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: The shortest way to make it happen again.
+      placeholder: |
+        1. Place an Ammunition Press and imprint a 9mm blueprint
+        2. Put a chest on the right side and turn on auto-output
+        3. ...
+    validations:
+      required: true
+  - type: input
+    id: mod-version
+    attributes:
+      label: "TACZ: Assembler version"
+      placeholder: "1.0.0"
+    validations:
+      required: true
+  - type: input
+    id: tacz-version
+    attributes:
+      label: TACZ version
+      placeholder: "1.2.0-hotfix"
+    validations:
+      required: true
+  - type: input
+    id: forge-version
+    attributes:
+      label: Forge version
+      placeholder: "47.4.26"
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where does it happen?
+      options:
+        - Singleplayer
+        - Multiplayer (dedicated server)
+        - Multiplayer (LAN / open to LAN)
+        - Not sure
+    validations:
+      required: true
+  - type: textarea
+    id: mods
+    attributes:
+      label: Modpack or other mods
+      description: The modpack name and version, or the mods most likely involved (pipes, energy, gun packs, other TACZ addons).
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or crash report
+      description: |
+        Upload `logs/latest.log` or the crash report from `crash-reports/` to https://mclo.gs and paste the link here. Please don't paste whole logs into the issue.
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots
+      description: A screenshot of the console or the press in the world often helps. Drag images in here.

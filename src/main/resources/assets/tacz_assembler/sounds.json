@@ -1,0 +1,26 @@
+{
+  "ammunition_press.working": {
+    "subtitle": "subtitles.tacz_assembler.ammunition_press.working",
+    "sounds": [
+      {
+        "name": "tacz_assembler:ammunition_press/working"
+      }
+    ]
+  },
+  "ammunition_press.stamp": {
+    "subtitle": "subtitles.tacz_assembler.ammunition_press.stamp",
+    "sounds": [
+      {
+        "name": "tacz_assembler:ammunition_press/stamp"
+      }
+    ]
+  },
+  "ammunition_press.done": {
+    "subtitle": "subtitles.tacz_assembler.ammunition_press.done",
+    "sounds": [
+      {
+        "name": "tacz_assembler:ammunition_press/done"
+      }
+    ]
+  }
+}

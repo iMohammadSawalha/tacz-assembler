@@ -1,0 +1,77 @@
+plugins {
+    id 'net.minecraftforge.gradle' version '6.0.42'
+    id 'org.parchmentmc.librarian.forgegradle' version '1.2.0'
+}
+
+group = 'com.taczassembler'
+version = mod_version
+base { archivesName = "tacz_assembler-${minecraft_version}" }
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+
+minecraft {
+    accessTransformer = file('src/main/resources/META-INF/accesstransformer.cfg')
+    mappings channel: 'parchment', version: '2023.09.03-1.20.1'
+    runs {
+        configureEach {
+            workingDirectory project.file("run/${name}")
+            property 'forge.enabledGameTestNamespaces', 'tacz_assembler'
+            property 'forge.logging.console.level', 'info'
+            // TACZ's release mixins reference SRG names. Translate them in userdev.
+            property 'mixin.env.remapRefMap', 'true'
+            property 'mixin.env.refMapRemappingFile', layout.buildDirectory.file('createSrgToMcp/output.srg').get().asFile.absolutePath
+            mods {
+                tacz_assembler { source sourceSets.main }
+            }
+        }
+        client {}
+        gameTestServer {}
+    }
+}
+
+repositories {
+    maven {
+        // TACZ and Jade are published on Modrinth's Maven.
+        name = 'Modrinth'
+        url = 'https://api.modrinth.com/maven'
+        content { includeGroup 'maven.modrinth' }
+    }
+    maven {
+        name = 'GeckoLib'
+        url = 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/'
+        content { includeGroup 'software.bernie.geckolib' }
+    }
+    maven {
+        name = 'JEI'
+        url = 'https://maven.blamejared.com/'
+        content { includeGroup 'mezz.jei' }
+    }
+}
+
+dependencies {
+    minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
+    def tacz = "maven.modrinth:timeless-and-classics-zero:${tacz_version}"
+    compileOnly fg.deobf(tacz)
+    runtimeOnly fg.deobf(tacz)
+    implementation fg.deobf("software.bernie.geckolib:geckolib-forge-${minecraft_version}:${geckolib_version}")
+    compileOnly fg.deobf("mezz.jei:jei-" + minecraft_version + "-common-api:" + jei_version)
+    compileOnly fg.deobf("mezz.jei:jei-" + minecraft_version + "-forge-api:" + jei_version)
+    runtimeOnly fg.deobf("mezz.jei:jei-" + minecraft_version + "-forge:" + jei_version)
+    // Jade is an optional integration: compiled against, never bundled.
+    def jade = "maven.modrinth:jade:${jade_version}"
+    compileOnly fg.deobf(jade)
+    runtimeOnly fg.deobf(jade)
+}
+
+tasks.named('processResources') {
+    inputs.property 'version', project.version
+    filesMatching('META-INF/mods.toml') { expand version: project.version }
+}
+
+tasks.named('jar') {
+    from('LICENSE')
+    from('LICENSE-ASSETS')
+    // GameTests and their empty structure only matter in development runs.
+    exclude 'com/taczassembler/gametest/**'
+    exclude 'data/tacz_assembler/structures/**'
+    finalizedBy 'reobfJar'
+}

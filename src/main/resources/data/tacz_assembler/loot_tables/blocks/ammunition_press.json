@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:block",
+  "pools": [{
+    "rolls": 1,
+    "conditions": [
+      {
+        "condition": "minecraft:block_state_property",
+        "block": "tacz_assembler:ammunition_press",
+        "properties": { "half": "lower" }
+      },
+      { "condition": "minecraft:survives_explosion" }
+    ],
+    "entries": [{ "type": "minecraft:item", "name": "tacz_assembler:ammunition_press" }]
+  }]
+}

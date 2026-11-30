@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IGI",
+    "PWP",
+    "IRI"
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:iron_block"
+    },
+    "G": {
+      "item": "minecraft:glass_pane"
+    },
+    "P": {
+      "item": "minecraft:piston"
+    },
+    "W": {
+      "type": "forge:partial_nbt",
+      "item": "tacz:workbench_a",
+      "nbt": {
+        "BlockId": "tacz:ammo_workbench"
+      }
+    },
+    "R": {
+      "item": "minecraft:redstone_block"
+    }
+  },
+  "result": {
+    "item": "tacz_assembler:ammunition_press"
+  }
+}
