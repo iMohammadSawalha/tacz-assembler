@@ -267,7 +267,8 @@ def clip():
             key("stamp_bridge", "scale", t, ((lower_x - 2.5 + 1.1) / 3.8, 1, 1))
 
             center = (mix(-2.1, 2.5, travel), lift + .42, 1.05)
-            rim, slot = (3.95, 19.25, 5.62), (3.97, 17.92, 5.65)
+            # Over the middle of the box's opening, then down inside its walls.
+            rim, slot = (2.45, 19.75, 4.4), (2.45, 18.1, 4.35)
             roll = 0
             if stage == 0:
                 center = path((-2, 29.3, -2.65), center, ease(p), .65)
@@ -282,9 +283,9 @@ def clip():
             key("carried_item", "rotation", t, (0, 0, -roll * 180 / pi))
             squash = (.23 if stage == 1 else .20) * max(0, hit) ** 3
             key("carried_item", "scale", t, (1 + squash * .35, 1 - squash, 1 + squash * .35))
-            slide = 0 if stage != 5 else 1.45 * (1 + 2.05 * (clamp((p - .393) / .541) - 1) ** 3
-                                                  + 1.05 * (clamp((p - .393) / .541) - 1) ** 2)
-            key("output_box", "position", t, (0, 0, -slide))
+            # The box stays put under the drop and gives a small bounce as the round lands in it.
+            landed = clamp((p - .24) / .4) if stage == 5 else 0
+            key("output_box", "position", t, (0, -.16 * sin(pi * landed) * (1 - landed), 0))
         elapsed += duration
     return {
         "loop": True, "animation_length": 2, "bones": bones,
