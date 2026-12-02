@@ -1,11 +1,10 @@
 """Port the original Option B cabinet and motion from design/bench-options.html."""
 
-from math import exp, pi, sin
+from math import ceil, exp, pi, sin
 import random
 
 
 ATLAS_SIZE = 128
-TILE = 16
 MATERIALS = {
     "slate": "455269", "dark": "2B2D37", "black": "202328", "vent": "353B49",
     "wood": "553E39", "mat": "343735", "steel": "90999D", "red": "773231",
@@ -17,38 +16,56 @@ FACES = ("north", "south", "east", "west", "up", "down")
 STAGES = (1.6, 1.8, 1.8, 1.5, 1.7, 1.6)
 
 
-def atlas(write_png):
+def face_size(size, face):
+    w, h, d = size
+    return {"north": (w, h), "south": (w, h), "east": (d, h), "west": (d, h),
+            "up": (w, d), "down": (w, d)}[face]
+
+
+def paint(material, u, v, width, height, rng):
+    """One texel of a face, in that face's own pixels (1 texel per model pixel, like vanilla)."""
+    shade = rng.randrange(-6, 7)
+    if material == "wood":
+        shade += 4 * ((v + (u + v) // 9) % 5 - 2)
+    if material == "mat":
+        shade -= 10 * (v % 3 == 1)
+    if material == "vent" and 1 <= u < width - 1 and 2 <= v < height - 2:
+        shade += (-30, 14, 0)[v % 3]
+    if material == "plate" and v == 0 and 0 < u < width - 1:
+        shade -= 30 * (u % 2 == 1)
+    if material == "port" and width >= 3 and height >= 3 and (u in (0, width - 1) or v in (0, height - 1)):
+        shade -= 30
+    alpha = 255
+    if material == "glass":
+        alpha = 24
+        if u == 0 or v == 0:
+            alpha = 79
+        elif (u + v == 13 and v < 6) or (u + v == 16 and v < 4):
+            alpha = 62
+    return bytes(max(0, min(255, c + shade)) for c in bytes.fromhex(MATERIALS[material])) + bytes([alpha])
+
+
+def atlas(write_png, faces):
+    """Packs every face into its own patch of the atlas, sized to the face."""
     pixels = [[bytes(4)] * ATLAS_SIZE for _ in range(ATLAS_SIZE)]
     mask = [[bytes(4)] * ATLAS_SIZE for _ in range(ATLAS_SIZE)]
-    for tile, (name, rgb) in enumerate(MATERIALS.items()):
-        rng = random.Random(name)
-        ox, oy = tile % 8 * TILE, tile // 8 * TILE
-        base = bytes.fromhex(rgb)
-        for y in range(TILE):
-            for x in range(TILE):
-                shade = rng.randrange(-6, 7)
-                if name == "wood":
-                    shade += 3 * ((y + (x + y) // 9) % 5 - 2)
-                if name == "mat":
-                    shade -= 10 * (y % 3 == 1)
-                if name == "vent" and 2 <= x <= 13 and 3 <= y <= 13:
-                    shade += (-29, 16, 0)[y % 3]
-                if name == "plate" and 3 <= x <= 12 and 5 <= y <= 10:
-                    shade -= 36 * (x % 3 != 1)
-                if name == "port" and (x in (2, 13) or y in (2, 13)):
-                    shade -= 39
-                shade += 14 * (x == 0 or y == 0) - 16 * (x == 15 or y == 15)
-                alpha = 255
-                if name == "glass":
-                    alpha = 24
-                    if x == 0 or y == 0:
-                        alpha = 79
-                    elif (x + y == 13 and y < 6) or (x + y == 16 and y < 4):
-                        alpha = 62
-                pixel = bytes(max(0, min(255, c + shade)) for c in base) + bytes([alpha])
-                pixels[oy + y][ox + x] = pixel
-                if name == "glow":
-                    mask[oy + y][ox + x] = pixel
+    x = y = shelf = 0
+    for index, (uv, material) in sorted(enumerate(faces), key=lambda f: (-f[1][0]["uv_size"][1],
+                                                                          -f[1][0]["uv_size"][0], f[0])):
+        width, height = (max(1, ceil(n - 1e-6)) for n in uv["uv_size"])
+        if x + width > ATLAS_SIZE:
+            x, y, shelf = 0, y + shelf, 0
+        assert y + height <= ATLAS_SIZE, "press atlas is full"
+        uv["uv"] = [x, y]
+        rng = random.Random(f"{material}{index}")
+        for v in range(height):
+            for u in range(width):
+                pixel = paint(material, u, v, width, height, rng)
+                pixels[y + v][x + u] = pixel
+                if material == "glow":
+                    mask[y + v][x + u] = pixel
+        x += width
+        shelf = max(shelf, height)
     for suffix, image in (("", pixels), ("_glowmask", mask)):
         write_png(f"textures/block/ammunition_press{suffix}.png", ATLAS_SIZE, ATLAS_SIZE,
                   [b"\x00" + b"".join(row) for row in image])
@@ -56,6 +73,7 @@ def atlas(write_png):
 
 def model():
     bones = {}
+    patches = []
 
     def bone(name, pivot=(0, 0, 0), parent=None, rotation=None):
         x, y, z = pivot
@@ -72,9 +90,8 @@ def model():
         face_uv = {}
         for face in faces:
             skin = material[face] if isinstance(material, dict) else material
-            index = list(MATERIALS).index(skin)
-            face_uv[face] = {"uv": [index % 8 * TILE, index // 8 * TILE],
-                             "uv_size": [TILE, TILE]}
+            face_uv[face] = {"uv": [0, 0], "uv_size": [round(n, 4) for n in face_size(size, face)]}
+            patches.append((face_uv[face], skin))
         entry = {
             "origin": [round(x - w / 2, 4), round(y - h / 2, 4), round(-z - d / 2, 4)],
             "size": list(size), "uv": face_uv,
@@ -214,7 +231,7 @@ def model():
     cube("port_top", (0, 32, -2.6), (4.6, .04, 3.4), "port")
     bone("port_bottom")
     cube("port_bottom", (0, .43, 0), (5.8, .04, 4.9), "port")
-    return list(bones.values())
+    return list(bones.values()), patches
 
 
 def clip():
@@ -300,8 +317,8 @@ def clip():
 
 
 def cabinet_assets(write_png, write_json):
-    atlas(write_png)
-    bones = model()
+    bones, faces = model()
+    atlas(write_png, faces)
     for item in (False, True):
         name = "ammunition_press_item" if item else "ammunition_press"
         model_bones = [b for b in bones if not b["name"].startswith(("rounds_", "port_"))
